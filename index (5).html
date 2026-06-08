@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kaapi Kafe — Café</title>
+  <meta name="description" content="Kaapi Kafe — A cozy handcrafted café in Kerala. Coffee, bakes, and slow mornings." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=DM+Mono:wght@300;400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black: #0d0b08;
+      --brown: #1a1410;
+      --cream: #f2ead8;
+      --warm: #c8a96e;
+      --muted: #7a6a52;
+      --border: #2a2218;
+      --text: #e8dcc8;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--text);
+      font-family: 'Jost', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+    }
+
+    /* grain overlay */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 9999; opacity: 0.4;
+    }
+
+    ::-webkit-scrollbar { width: 3px; }
+    ::-webkit-scrollbar-track { background: var(--black); }
+    ::-webkit-scrollbar-thumb { background: var(--muted); }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 28px 56px;
+      background: linear-gradient(to bottom, rgba(13,11,8,0.95), transparent);
+    }
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.4rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--cream);
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--warm); font-style: italic; }
+    .nav-links { display: flex; gap: 36px; list-style: none; }
+    .nav-links a {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--cream); }
+
+    /* HERO */
+    #hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 0 56px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse at 30% 60%, rgba(200,169,110,0.08) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 20%, rgba(200,169,110,0.05) 0%, transparent 50%),
+        linear-gradient(to bottom, var(--black) 0%, var(--brown) 60%, var(--black) 100%);
+    }
+    .hero-decoration {
+      position: absolute;
+      top: 50%; right: 80px;
+      transform: translateY(-50%);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(160px, 22vw, 320px);
+      font-weight: 300;
+      font-style: italic;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(200,169,110,0.08);
+      pointer-events: none;
+      user-select: none;
+      line-height: 1;
+    }
+    .hero-tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--warm);
+      margin-bottom: 20px;
+      position: relative; z-index: 1;
+      opacity: 0; animation: fadeUp 0.9s ease 0.3s forwards;
+    }
+    .hero-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(56px, 9vw, 130px);
+      font-weight: 600;
+      line-height: 0.92;
+      letter-spacing: -0.02em;
+      color: var(--cream);
+      margin-bottom: 28px;
+      position: relative; z-index: 1;
+      opacity: 0; animation: fadeUp 0.9s ease 0.5s forwards;
+    }
+    .hero-title em { font-style: italic; color: var(--warm); font-weight: 300; }
+    .hero-sub {
+      max-width: 440px;
+      font-size: 1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      margin-bottom: 48px;
+      position: relative; z-index: 1;
+      opacity: 0; animation: fadeUp 0.9s ease 0.7s forwards;
+    }
+    .hero-actions {
+      display: flex; gap: 20px; align-items: center;
+      position: relative; z-index: 1;
+      opacity: 0; animation: fadeUp 0.9s ease 0.9s forwards;
+    }
+    .btn-primary {
+      display: inline-block;
+      padding: 14px 40px;
+      background: var(--warm);
+      color: var(--black);
+      text-decoration: none;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      transition: opacity 0.2s;
+    }
+    .btn-primary:hover { opacity: 0.85; }
+    .btn-ghost {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .btn-ghost:hover { color: var(--cream); }
+
+    /* DIVIDER */
+    .divider { height: 1px; background: var(--border); margin: 0 56px; }
+
+    /* SECTION BASE */
+    section { padding: 100px 56px; }
+    .section-tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--warm);
+      margin-bottom: 20px;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .section-tag::before { content: ''; width: 28px; height: 1px; background: var(--warm); display: block; }
+
+    /* ABOUT */
+    #about { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+    .about-left h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(36px, 4vw, 58px);
+      font-weight: 600;
+      line-height: 1.1;
+      color: var(--cream);
+      margin-bottom: 28px;
+    }
+    .about-left h2 em { font-style: italic; font-weight: 300; color: var(--warm); }
+    .about-left p {
+      font-size: 0.95rem;
+      line-height: 1.9;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+    .about-right {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 2px;
+    }
+    .about-card {
+      border: 1px solid var(--border);
+      padding: 36px 28px;
+      background: var(--brown);
+    }
+    .about-card-icon {
+      font-size: 1.4rem;
+      margin-bottom: 14px;
+      display: block;
+    }
+    .about-card h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--cream);
+      margin-bottom: 8px;
+    }
+    .about-card p {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    /* MENU */
+    #menu { background: var(--brown); }
+    .menu-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 56px; }
+    .menu-header h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(36px, 4vw, 58px);
+      font-weight: 600;
+      color: var(--cream);
+      line-height: 1.1;
+    }
+    .menu-header h2 em { font-style: italic; font-weight: 300; color: var(--warm); }
+    .menu-tabs { display: flex; gap: 4px; }
+    .tab-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 20px;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn.active, .tab-btn:hover { background: var(--warm); color: var(--black); border-color: var(--warm); }
+    .menu-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+    .menu-item {
+      border: 1px solid var(--border);
+      padding: 32px 28px;
+      background: var(--black);
+      display: none;
+    }
+    .menu-item.show { display: block; }
+    .menu-item-tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.55rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--warm);
+      margin-bottom: 12px;
+    }
+    .menu-item h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--cream);
+      margin-bottom: 8px;
+    }
+    .menu-item p {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.7;
+      margin-bottom: 20px;
+    }
+    .menu-price {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--warm);
+    }
+
+    /* GALLERY */
+    #gallery { }
+    .gallery-header { margin-bottom: 48px; }
+    .gallery-header h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(36px, 4vw, 58px);
+      font-weight: 600;
+      color: var(--cream);
+    }
+    .gallery-header h2 em { font-style: italic; font-weight: 300; color: var(--warm); }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      grid-template-rows: 240px 240px;
+      gap: 2px;
+    }
+    .gallery-item {
+      background: var(--brown);
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+    .gallery-item:first-child { grid-row: 1 / 3; }
+    .gallery-label {
+      position: absolute; bottom: 16px; left: 16px;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.58rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(242,234,216,0.5);
+    }
+    .gallery-placeholder {
+      width: 100%; height: 100%;
+      position: absolute; inset: 0;
+    }
+    .gallery-item:nth-child(1) .gallery-placeholder {
+      background: linear-gradient(135deg, #1a1410 0%, #2a1f14 40%, #1e1810 100%);
+    }
+    .gallery-item:nth-child(1) .gallery-placeholder::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(
+        45deg,
+        transparent,
+        transparent 40px,
+        rgba(200,169,110,0.03) 40px,
+        rgba(200,169,110,0.03) 41px
+      );
+    }
+    .gallery-item:nth-child(2) .gallery-placeholder {
+      background: linear-gradient(160deg, #221a0f 0%, #2e2010 60%, #1a1308 100%);
+    }
+    .gallery-item:nth-child(2) .gallery-placeholder::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 60% 40%, rgba(200,169,110,0.06) 0%, transparent 60%);
+    }
+    .gallery-item:nth-child(3) .gallery-placeholder {
+      background: linear-gradient(200deg, #151210 0%, #1e1a0e 50%, #141008 100%);
+    }
+    .gallery-item:nth-child(3) .gallery-placeholder::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(
+        -30deg,
+        transparent,
+        transparent 30px,
+        rgba(200,169,110,0.02) 30px,
+        rgba(200,169,110,0.02) 31px
+      );
+    }
+    .gallery-item:nth-child(4) .gallery-placeholder {
+      background: linear-gradient(110deg, #1c1508 0%, #261d0e 55%, #181208 100%);
+    }
+    .gallery-item:nth-child(4) .gallery-placeholder::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 30% 70%, rgba(200,169,110,0.05) 0%, transparent 55%);
+    }
+    .gallery-item:nth-child(5) .gallery-placeholder {
+      background: linear-gradient(170deg, #120f09 0%, #201810 45%, #161108 100%);
+    }
+    .gallery-item:nth-child(5) .gallery-placeholder::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(
+        60deg,
+        transparent,
+        transparent 50px,
+        rgba(200,169,110,0.025) 50px,
+        rgba(200,169,110,0.025) 51px
+      );
+    }
+
+    /* VISIT */
+    #visit { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
+    .visit-left h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(36px, 4vw, 58px);
+      font-weight: 600;
+      color: var(--cream);
+      margin-bottom: 32px;
+      line-height: 1.1;
+    }
+    .visit-left h2 em { font-style: italic; font-weight: 300; color: var(--warm); }
+    .info-block { margin-bottom: 32px; }
+    .info-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.58rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--warm);
+      margin-bottom: 8px;
+    }
+    .info-value {
+      font-size: 0.95rem;
+      color: var(--text);
+      line-height: 1.7;
+    }
+    .visit-right {
+      border: 1px solid var(--border);
+      background: var(--brown);
+      padding: 48px;
+    }
+    .visit-right h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.6rem;
+      font-weight: 600;
+      color: var(--cream);
+      margin-bottom: 8px;
+    }
+    .visit-right p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 28px;
+      line-height: 1.7;
+    }
+    .contact-form { display: flex; flex-direction: column; gap: 14px; }
+    .contact-form input,
+    .contact-form textarea {
+      background: var(--black);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'Jost', sans-serif;
+      font-size: 0.88rem;
+      padding: 12px 16px;
+      outline: none;
+      width: 100%;
+      transition: border-color 0.2s;
+    }
+    .contact-form input::placeholder,
+    .contact-form textarea::placeholder { color: var(--muted); }
+    .contact-form input:focus,
+    .contact-form textarea:focus { border-color: var(--warm); }
+    .contact-form textarea { min-height: 100px; resize: vertical; font-family: 'Jost', sans-serif; }
+    .btn-submit {
+      background: var(--warm);
+      color: var(--black);
+      border: none;
+      padding: 14px;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: opacity 0.2s;
+      width: 100%;
+    }
+    .btn-submit:hover { opacity: 0.85; }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 36px 56px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .footer-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--cream);
+    }
+    .footer-logo span { color: var(--warm); font-style: italic; }
+    footer p {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.58rem;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .reveal {
+      opacity: 0; transform: translateY(28px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* RESPONSIVE */
+    @media (max-width: 900px) {
+      nav { padding: 20px 24px; }
+      .nav-links { display: none; }
+      section { padding: 72px 24px; }
+      .divider { margin: 0 24px; }
+      #hero { padding: 0 24px 60px; }
+      #about, #visit { grid-template-columns: 1fr; gap: 48px; }
+      .menu-grid { grid-template-columns: 1fr 1fr; }
+      .gallery-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+      .gallery-item:first-child { grid-row: auto; }
+      .about-right { grid-template-columns: 1fr 1fr; }
+      footer { flex-direction: column; gap: 12px; text-align: center; }
+      .menu-header { flex-direction: column; align-items: flex-start; gap: 20px; }
+    }
+    @media (max-width: 560px) {
+      .menu-grid { grid-template-columns: 1fr; }
+      .about-right { grid-template-columns: 1fr; }
+      .gallery-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="#hero" class="nav-logo">Kaapi <span>Kafe</span></a>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#menu">Menu</a></li>
+      <li><a href="#gallery">Gallery</a></li>
+      <li><a href="#visit">Visit</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-decoration">café</div>
+    <p class="hero-tag">Est. 2019 · Kottayam, Kerala</p>
+    <h1 class="hero-title">Where every<br />cup tells a<br /><em>story.</em></h1>
+    <p class="hero-sub">Handcrafted coffee, slow mornings, and bakes made from scratch. A little corner of Kerala that smells like filter kaapi and cardamom.</p>
+    <div class="hero-actions">
+      <a href="#menu" class="btn-primary">See Our Menu</a>
+      <a href="#visit" class="btn-ghost">Find Us →</a>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="about-left reveal">
+      <p class="section-tag">Our Story</p>
+      <h2>Small café,<br /><em>big heart.</em></h2>
+      <p>Kaapi Kafe started as a tiny room, two clay mugs, and a dream to make people slow down. We named ourselves after the earth and the flour — the two things that ground us.</p>
+      <p>Everything here is made by hand. The bread, the bakes, the filter coffee that takes exactly eight minutes to drip. We don't rush things. Neither should you.</p>
+    </div>
+    <div class="about-right reveal">
+      <div class="about-card">
+        <span class="about-card-icon">☕</span>
+        <h3>Filter Kaapi</h3>
+        <p>Traditional South Indian filter coffee, brewed slow and served right.</p>
+      </div>
+      <div class="about-card">
+        <span class="about-card-icon">🍞</span>
+        <h3>Fresh Bakes</h3>
+        <p>Bread, cakes, and pastries baked every morning from scratch.</p>
+      </div>
+      <div class="about-card">
+        <span class="about-card-icon">🌿</span>
+        <h3>Local & Seasonal</h3>
+        <p>Ingredients sourced from local farms around Kottayam every week.</p>
+      </div>
+      <div class="about-card">
+        <span class="about-card-icon">📖</span>
+        <h3>Slow Space</h3>
+        <p>No rush, no noise. Just good food, books, and good company.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- MENU -->
+  <section id="menu">
+    <div class="menu-header reveal">
+      <div>
+        <p class="section-tag">What We Serve</p>
+        <h2>Our <em>Menu</em></h2>
+      </div>
+      <div class="menu-tabs">
+        <button class="tab-btn active" onclick="showTab('drinks', this)">Drinks</button>
+        <button class="tab-btn" onclick="showTab('bakes', this)">Bakes</button>
+        <button class="tab-btn" onclick="showTab('bites', this)">Bites</button>
+      </div>
+    </div>
+    <div class="menu-grid reveal">
+
+      <!-- DRINKS -->
+      <div class="menu-item show" data-category="drinks">
+        <div class="menu-item-tag">Signature</div>
+        <h3>Filter Kaapi</h3>
+        <p>Our classic. Dark roast, chicory blend, hot or cold. Served in a brass tumbler.</p>
+        <div class="menu-price">₹80</div>
+      </div>
+      <div class="menu-item show" data-category="drinks">
+        <div class="menu-item-tag">Fan Favourite</div>
+        <h3>Cardamom Latte</h3>
+        <p>Espresso with steamed milk and a pinch of green cardamom. Warm and aromatic.</p>
+        <div class="menu-price">₹120</div>
+      </div>
+      <div class="menu-item show" data-category="drinks">
+        <div class="menu-item-tag">Cold</div>
+        <h3>Cold Brew Coconut</h3>
+        <p>18-hour cold brew topped with coconut milk and a hint of jaggery.</p>
+        <div class="menu-price">₹150</div>
+      </div>
+
+      <!-- BAKES -->
+      <div class="menu-item" data-category="bakes">
+        <div class="menu-item-tag">Morning Special</div>
+        <h3>Banana Walnut Loaf</h3>
+        <p>Baked fresh every morning with ripe Nendran bananas and local walnuts.</p>
+        <div class="menu-price">₹90</div>
+      </div>
+      <div class="menu-item" data-category="bakes">
+        <div class="menu-item-tag">Seasonal</div>
+        <h3>Mango Tart</h3>
+        <p>Buttery tart shell with vanilla custard and fresh Alphonso mango slices.</p>
+        <div class="menu-price">₹160</div>
+      </div>
+      <div class="menu-item" data-category="bakes">
+        <div class="menu-item-tag">Classic</div>
+        <h3>Sourdough Slice</h3>
+        <p>Naturally leavened sourdough toasted and served with cultured butter and jam.</p>
+        <div class="menu-price">₹110</div>
+      </div>
+
+      <!-- BITES -->
+      <div class="menu-item" data-category="bites">
+        <div class="menu-item-tag">Kerala</div>
+        <h3>Puttu & Kadala</h3>
+        <p>Steamed rice puttu with spiced black chickpea curry. A Kerala morning classic.</p>
+        <div class="menu-price">₹130</div>
+      </div>
+      <div class="menu-item" data-category="bites">
+        <div class="menu-item-tag">Light</div>
+        <h3>Avocado Toast</h3>
+        <p>Sourdough toast with smashed avocado, chilli flakes, and a squeeze of lime.</p>
+        <div class="menu-price">₹140</div>
+      </div>
+      <div class="menu-item" data-category="bites">
+        <div class="menu-item-tag">Sweet</div>
+        <h3>Pazham Pori</h3>
+        <p>Classic Kerala banana fritters, lightly sweetened and served fresh from the pan.</p>
+        <div class="menu-price">₹70</div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- GALLERY -->
+  <section id="gallery">
+    <div class="gallery-header reveal">
+      <p class="section-tag">Our Space</p>
+      <h2>A little peek <em>inside.</em></h2>
+    </div>
+    <div class="gallery-grid reveal">
+      <div class="gallery-item">
+        <div class="gallery-placeholder"></div>
+        <span class="gallery-label">The corner table</span>
+      </div>
+      <div class="gallery-item">
+        <div class="gallery-placeholder"></div>
+        <span class="gallery-label">Morning bakes</span>
+      </div>
+      <div class="gallery-item">
+        <div class="gallery-placeholder"></div>
+        <span class="gallery-label">The herb garden</span>
+      </div>
+      <div class="gallery-item">
+        <div class="gallery-placeholder"></div>
+        <span class="gallery-label">Filter kaapi ritual</span>
+      </div>
+      <div class="gallery-item">
+        <div class="gallery-placeholder"></div>
+        <span class="gallery-label">Evening light</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- VISIT -->
+  <section id="visit">
+    <div class="visit-left reveal">
+      <p class="section-tag">Find Us</p>
+      <h2>Come say<br /><em>hello.</em></h2>
+      <div class="info-block">
+        <div class="info-label">Address</div>
+        <div class="info-value">12/A, Baker Junction<br />Kottayam, Kerala 686001</div>
+      </div>
+      <div class="info-block">
+        <div class="info-label">Hours</div>
+        <div class="info-value">
+          Mon – Fri: 7:30 AM – 8:00 PM<br />
+          Sat – Sun: 8:00 AM – 9:00 PM
+        </div>
+      </div>
+      <div class="info-block">
+        <div class="info-label">Contact</div>
+        <div class="info-value">
+          +91 94470 12345<br />
+          hello@kaapikafe.in
+        </div>
+      </div>
+      <div class="info-block">
+        <div class="info-label">Follow Us</div>
+        <div class="info-value">@kaapikafe</div>
+      </div>
+    </div>
+    <div class="visit-right reveal">
+      <h3>Drop us a note</h3>
+      <p>For reservations, events, or just to say hi — we'd love to hear from you.</p>
+      <div class="contact-form">
+        <input type="text" placeholder="Your Name" />
+        <input type="email" placeholder="Email Address" />
+        <textarea placeholder="Your message..."></textarea>
+        <button class="btn-submit" onclick="handleSubmit()">Send Message</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">Kaapi <span>Kafe</span></div>
+    <p>© 2026 Kaapi Kafe · Kottayam, Kerala</p>
+    <p>FUTURE_FS_03 · Future Interns</p>
+  </footer>
+
+  <script>
+    // Menu tabs
+    function showTab(category, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.menu-item').forEach(item => {
+        item.classList.toggle('show', item.dataset.category === category);
+      });
+    }
+
+    // Contact form
+    function handleSubmit() {
+      const inputs = document.querySelectorAll('.contact-form input, .contact-form textarea');
+      let filled = true;
+      inputs.forEach(i => { if (!i.value.trim()) filled = false; });
+      if (!filled) { alert('Please fill in all fields!'); return; }
+      alert('Thanks for your message! We\'ll get back to you soon ☕');
+      inputs.forEach(i => i.value = '');
+    }
+
+    // Scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) {
+          setTimeout(() => e.target.classList.add('visible'), i * 80);
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    reveals.forEach(el => observer.observe(el));
+  </script>
+
+</body>
+</html>
